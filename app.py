@@ -49,7 +49,8 @@ def call_gemini_model(model, payload):
         method="POST"
     )
 
-   result = generate_ai_response(payload)
+    with urlopen(req, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 def generate_ai_response(payload):
 
