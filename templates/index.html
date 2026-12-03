@@ -174,9 +174,18 @@ input:focus { outline: 2px solid var(--accent); }
 
   <section class="chat" id="chat" aria-live="polite">
     <div class="welcome" id="welcome">
-      <h2>Welcome to MD AI Assistant 👋</h2>
-      Ask questions in Hindi or English. You can also use the microphone.
+     <div class="welcome" id="welcome">
+
+    <h2>Welcome to MD AI Assistant 👋</h2>
+
+    <div class="login-robot">
+        <img src="{{ url_for('static', filename='robot.png') }}"
+             alt="MD AI Robot">
     </div>
+
+    Ask questions in Hindi or English. You can also use the microphone.
+
+</div>
   </section>
 
   <div class="input-wrap">
