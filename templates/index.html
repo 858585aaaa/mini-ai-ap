@@ -137,6 +137,10 @@ input:focus { outline: 2px solid var(--accent); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <h2>Welcome to MD AI Assistant</h2>
+    <div class="auth-robot">
+    <img src="{{ url_for('static', filename='robot.png') }}"
+         alt="MD AI Robot">
+</div>
     <p>Sign in to access your personal dashboard and saved chats.</p>
     <button class="google-btn" id="googleLoginBtn" type="button">Continue with Google</button>
     <p>— OR PHONE NUMBER —</p>
