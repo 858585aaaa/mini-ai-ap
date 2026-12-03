@@ -3,7 +3,7 @@ import json
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, render_template_string
 import re
 import firebase_admin
 from firebase_admin import auth, credentials, firestore
