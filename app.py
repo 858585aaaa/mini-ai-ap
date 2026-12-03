@@ -328,12 +328,14 @@ def admin_dashboard():
         </div>
 
         <script>
-        const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            appId: "YOUR_APP_ID"
-        };
+       const firebaseConfig = {
+  apiKey: "AIzaSyAMQ0EtElKzoiCCbcrPnX8WY-9D3iH-y4U",
+  authDomain: "md-ai-assistant-d5cf0.firebaseapp.com",
+  projectId: "md-ai-assistant-d5cf0",
+  storageBucket: "md-ai-assistant-d5cf0.firebasestorage.app",
+  messagingSenderId: "396665012579",
+  appId: "1:396665012579:web:ea88fcd75a1ca75f745356"
+};
 
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
