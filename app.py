@@ -1,3 +1,6 @@
+import time
+import random
+import socket
 import os
 import json
 from urllib.error import HTTPError, URLError
@@ -18,6 +21,88 @@ GEMINI_API_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
     "gemini-3.5-flash-lite:generateContent"
 )
+
+PRIMARY_MODEL = "gemini-3.5-flash-lite"
+BACKUP_MODEL = "gemini-3.8-flash"
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+RETRYABLE_ERRORS = {408, 429, 500, 502, 503, 504}
+
+
+def call_gemini_model(model, payload):
+    if not GEMINI_API_KEY:
+        raise RuntimeError("GEMINI_API_KEY is missing")
+
+    url = (
+        "https://generativelanguage.googleapis.com/"
+        f"v1beta/models/{model}:generateContent"
+    )
+
+    req = Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY
+        },
+        method="POST"
+    )
+
+   result = generate_ai_response(payload)
+
+def generate_ai_response(payload):
+
+    models = [
+        (PRIMARY_MODEL, 3),
+        (BACKUP_MODEL, 2)
+    ]
+
+    last_error = None
+
+    for model, max_attempts in models:
+
+        for attempt in range(max_attempts):
+
+            try:
+                print(f"Trying AI model: {model}")
+
+                result = call_gemini_model(model, payload)
+
+                print(f"AI response successful: {model}")
+
+                return result
+
+            except HTTPError as error:
+
+                last_error = error
+
+                if error.code not in RETRYABLE_ERRORS:
+                    raise RuntimeError(
+                        f"Gemini API error {error.code}: "
+                        f"{error.read().decode('utf-8', errors='replace')}"
+                    )
+
+                print(
+                    f"{model} HTTP {error.code}, "
+                    f"attempt {attempt + 1}/{max_attempts}"
+                )
+
+            except (URLError, TimeoutError, socket.timeout) as error:
+
+                last_error = error
+                print(f"{model} connection error: {error}")
+
+            if attempt < max_attempts - 1:
+                delay = min(2 ** (attempt + 1), 8)
+                delay += random.uniform(0, 0.5)
+                time.sleep(delay)
+
+        print(f"Switching from {model}...")
+
+    raise RuntimeError(
+        f"All AI models failed. Last error: {last_error}"
+    )
 
 @app.route("/")
 def home():
