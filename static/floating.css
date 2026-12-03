@@ -221,3 +221,16 @@
         max-height: 70vh;
     }
 }
+.login-robot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 15px auto 20px;
+}
+
+.login-robot img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    display: block;
+}
