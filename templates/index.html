@@ -238,13 +238,23 @@ body.light {
 // 1. FIREBASE CONFIGURATION
 // ==================================
 
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAMQ0EtElKzoiCCbcrPnX8WY-9D3iH-y4U",
+  authDomain: "md-ai-assistant-d5cf0.firebaseapp.com",
+  projectId: "md-ai-assistant-d5cf0",
+  storageBucket: "md-ai-assistant-d5cf0.firebasestorage.app",
+  messagingSenderId: "396665012579",
+  appId: "1:396665012579:web:ea88fcd75a1ca75f745356"
 };
 
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
