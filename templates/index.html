@@ -200,13 +200,12 @@ import {
 
 // Replace with the Firebase Web App config from Firebase Console.
 const firebaseConfig = {
-  apiKey: "AIzaSyAMQ0EtElKzoiCCbcrPnX8WY-9D3iH-y4U",
-  authDomain: "md-ai-assistant-d5cf0.firebaseapp.com",
-  projectId: "md-ai-assistant-d5cf0",
-  storageBucket: "md-ai-assistant-d5cf0.firebasestorage.app",
-  messagingSenderId: "396665012579",
-  appId: "1:396665012579:web:ea88fcd75a1ca75f745356"
+  apiKey: "PASTE_FIREBASE_WEB_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_FIREBASE_APP_ID"
 };
+
 const overlay = document.getElementById("authOverlay");
 const errorBox = document.getElementById("authError");
 const googleBtn = document.getElementById("googleLoginBtn");
@@ -605,5 +604,53 @@ loadTheme();
 renderHistory();
 if (!conversations.length) showWelcome();
 </script>
+<!-- MD AI Floating Robot -->
+<div id="md-ai-widget">
+
+    <button id="md-ai-launcher" aria-label="Open MD AI Assistant">
+        <img src="/static/robot.png" alt="MD AI Robot">
+        <span class="md-ai-online"></span>
+        <span class="md-ai-tooltip">Chat with MD AI</span>
+    </button>
+
+    <section id="md-ai-chat" class="md-ai-hidden">
+
+        <header class="md-ai-header">
+            <img src="/static/robot.png" alt="Robot">
+
+            <div>
+                <h3>MD AI Assistant</h3>
+                <small>● Online | Ready to help</small>
+            </div>
+
+            <button id="md-ai-close" aria-label="Close chat">×</button>
+        </header>
+
+        <div id="md-ai-messages">
+            <div class="md-ai-message bot">
+                Hello! 👋 Welcome to MD AI Assistant.
+                How can I help you today?
+            </div>
+        </div>
+
+        <div class="md-ai-input-area">
+            <input
+                id="md-ai-input"
+                type="text"
+                placeholder="Ask me anything..."
+                autocomplete="off"
+            >
+            <button id="md-ai-send">➤</button>
+        </div>
+
+        <div class="md-ai-footer">
+            Powered by MD AI Assistant
+        </div>
+
+    </section>
+</div>
+
+<link rel="stylesheet" href="/static/floating.css">
+<script src="/static/floating.js" defer></script>
 </body>
 </html>
