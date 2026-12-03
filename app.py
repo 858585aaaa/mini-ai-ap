@@ -252,6 +252,159 @@ def admin_users():
             "error": "Could not load users"
         }), 500
 
+@app.route("/admin")
+def admin_dashboard():
+    return render_template_string("""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>MD AI Admin Dashboard</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+        <style>
+            body {
+                background:#101522;
+                color:white;
+                font-family:Arial;
+                padding:25px;
+            }
+            h1 {color:#55d6c2}
+            .card {
+                background:#252f42;
+                padding:20px;
+                margin:12px 0;
+                border-radius:12px;
+            }
+            table {
+                width:100%;
+                border-collapse:collapse;
+                min-width:650px;
+            }
+            td,th {
+                padding:12px;
+                border-bottom:1px solid #455168;
+                text-align:left;
+            }
+            th {color:#55d6c2}
+            .wrap {overflow-x:auto}
+            button {
+                padding:12px;
+                background:#55d6c2;
+                border:0;
+                border-radius:8px;
+                cursor:pointer;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>🤖 MD AI Admin Dashboard</h1>
+        <p id="status">Checking login...</p>
+
+        <div class="card">
+            Total Users: <h2 id="totalUsers">0</h2>
+        </div>
+
+        <div class="card">
+            Total Questions: <h2 id="totalQuestions">0</h2>
+        </div>
+
+        <button onclick="loadUsers()">Refresh Users</button>
+
+        <div class="card wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Provider</th>
+                        <th>Created</th>
+                        <th>Last Login</th>
+                        <th>Questions</th>
+                    </tr>
+                </thead>
+                <tbody id="users"></tbody>
+            </table>
+        </div>
+
+        <script>
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        async function loadUsers() {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            document.getElementById("status").textContent =
+                "Loading users...";
+
+            try {
+                const token = await user.getIdToken(true);
+
+                const response = await fetch("/admin/api/users", {
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Access denied");
+                }
+
+                document.getElementById("totalUsers").textContent =
+                    data.total_users;
+
+                document.getElementById("totalQuestions").textContent =
+                    data.total_questions;
+
+                const tbody = document.getElementById("users");
+                tbody.replaceChildren();
+
+                data.users.forEach(u => {
+                    const tr = document.createElement("tr");
+
+                    [
+                        u.name,
+                        u.email,
+                        u.provider,
+                        u.created ? new Date(u.created).toLocaleString() : "N/A",
+                        u.last_login ? new Date(u.last_login).toLocaleString() : "N/A",
+                        u.total_questions
+                    ].forEach(value => {
+                        const td = document.createElement("td");
+                        td.textContent = value ?? "N/A";
+                        tr.appendChild(td);
+                    });
+
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById("status").textContent =
+                    "Admin Dashboard Connected!";
+            } catch (error) {
+                document.getElementById("status").textContent =
+                    error.message;
+            }
+        }
+
+        auth.onAuthStateChanged(user => {
+            if (user) loadUsers();
+            else document.getElementById("status").textContent =
+                "Please login first on MD AI Assistant.";
+        });
+        </script>
+    </body>
+    </html>
+    """)
 
 if __name__ == "__main__":
     app.run(debug=True)
