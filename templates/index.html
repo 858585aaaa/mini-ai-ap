@@ -4,110 +4,197 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MD AI Assistant</title>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
 <style>
 :root {
-  --page: #101522;
-  --sidebar: #171f30;
-  --panel: #252f42;
-  --panel-hover: #35435c;
-  --text: #f4f7fb;
-  --muted: #aab4c5;
-  --accent: #55d6c2;
-  --accent-dark: #20bfa9;
-  --border: #30384a;
-  --user: #176e70;
+  --page:#101522;
+  --sidebar:#171f30;
+  --panel:#252f42;
+  --hover:#35435c;
+  --text:#f4f7fb;
+  --muted:#aab4c5;
+  --accent:#55d6c2;
+  --border:#30384a;
+  --user:#176e70;
 }
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 body {
-  margin: 0; height: 100vh; overflow: hidden;
-  display: flex; background: var(--page); color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
+  margin:0;height:100vh;overflow:hidden;
+  display:flex;background:var(--page);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
-body.light {
-  --page: #f2f5fa; --sidebar: #ffffff; --panel: #e3eaf4;
-  --panel-hover: #d4deec; --text: #172033; --muted: #596579;
-  --accent: #147d78; --accent-dark: #147d78; --border: #d7deea;
-  --user: #ccefeb;
+button {
+  border:0;border-radius:9px;padding:12px;
+  cursor:pointer;font-weight:bold;
 }
-button { border: 0; border-radius: 9px; padding: 11px 13px; cursor: pointer; font-weight: 700; }
-button:disabled { opacity: .55; cursor: not-allowed; }
+button:disabled {opacity:.5}
+input {
+  min-width:0;padding:13px;
+  border:1px solid var(--border);
+  border-radius:9px;background:var(--panel);
+  color:var(--text);font-size:15px;
+}
+#authScreen {
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;
+  justify-content:center;padding:15px;
+  background:var(--page);
+}
+.auth-box {
+  width:100%;max-width:410px;
+  background:var(--panel);padding:28px;
+  border:1px solid var(--border);
+  border-radius:18px;text-align:center;
+}
+.auth-box h1 {color:var(--accent)}
+.auth-box p {color:var(--muted)}
+.auth-box input {
+  width:100%;margin:8px 0;
+}
+.auth-box button {width:100%;margin:7px 0}
+.google-btn {background:white;color:#222}
+.auth-btn {background:var(--accent);color:#071b1a}
+.forgot-btn {background:transparent;color:var(--accent)}
+.divider {color:var(--muted);margin:12px}
+#authMessage {color:var(--accent);overflow-wrap:anywhere}
+
 .sidebar {
-  width: 270px; min-width: 220px; padding: 18px;
-  background: var(--sidebar); border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 14px;
+  width:260px;min-width:220px;padding:17px;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:12px;
 }
-.logo { color: var(--accent); font-size: 23px; font-weight: 800; }
-.new-btn { background: var(--accent-dark); color: #071b1a; }
-.clear-btn, .theme-btn, .voice-btn, .speak-btn {
-  background: var(--panel-hover); color: var(--text);
+.logo {color:var(--accent);font-size:23px;font-weight:bold}
+.new-btn,.send-btn {background:var(--accent);color:#071b1a}
+.clear-btn,.theme-btn,.voice-btn,.logout-btn {
+  background:var(--hover);color:var(--text);
 }
-.sidebar h3 { margin: 5px 0 0; font-size: 15px; color: var(--muted); }
-.history { flex: 1; overflow-y: auto; }
+.sidebar h3 {color:var(--muted);font-size:15px}
+.history {flex:1;overflow-y:auto}
 .history-item {
-  width: 100%; text-align: left; margin-bottom: 8px;
-  background: var(--panel); color: var(--text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display:block;width:100%;text-align:left;
+  margin-bottom:7px;background:var(--panel);
+  color:var(--text);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
 }
-.history-item:hover { background: var(--panel-hover); }
-.history-item.active { outline: 1px solid var(--accent); }
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.main {
+  flex:1;min-width:0;
+  display:flex;flex-direction:column;
+}
 header {
-  padding: 17px 20px; text-align: center;
-  border-bottom: 1px solid var(--border); background: var(--sidebar);
+  padding:15px;text-align:center;
+  background:var(--sidebar);
+  border-bottom:1px solid var(--border);
 }
-header h1 { margin: 0; color: var(--accent); font-size: 27px; }
-header p { margin: 7px 0 10px; color: var(--muted); }
-.header-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.theme-btn { color: var(--text); }
+header h1 {margin:0;color:var(--accent)}
+header p {color:var(--muted)}
+.header-actions {
+  display:flex;justify-content:center;
+  gap:8px;flex-wrap:wrap;
+}
 .chat {
-  flex: 1; overflow-y: auto; padding: 24px;
-  display: flex; flex-direction: column; gap: 14px;
+  flex:1;overflow-y:auto;padding:22px;
+  display:flex;flex-direction:column;gap:13px;
 }
 .welcome {
-  align-self: center; max-width: 680px; margin: auto 0;
-  color: var(--muted); text-align: center; line-height: 1.7;
+  margin:auto 0;text-align:center;
+  color:var(--muted);line-height:1.7;
 }
 .message {
-  max-width: min(82%, 850px); padding: 13px 16px;
-  border-radius: 13px; line-height: 1.6;
-  white-space: pre-wrap; overflow-wrap: anywhere;
+  max-width:min(82%,850px);
+  padding:13px 16px;border-radius:13px;
+  line-height:1.6;white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-.message.user { align-self: flex-end; background: var(--user); color: var(--text); }
-.message.ai { align-self: flex-start; background: var(--panel); color: var(--text); }
-.message.error { border: 1px solid #c46a6a; }
-.message-tools { display: flex; gap: 7px; margin-top: 8px; }
-.message-tools button { font-size: 12px; padding: 6px 9px; }
-.input-wrap { background: var(--sidebar); border-top: 1px solid var(--border); padding: 14px; }
-.input-area { display: flex; gap: 9px; max-width: 1100px; margin: auto; }
-input {
-  flex: 1; min-width: 0; padding: 14px;
-  border: 1px solid var(--border); border-radius: 10px;
-  background: var(--panel); color: var(--text); font-size: 16px;
+.user {align-self:flex-end;background:var(--user)}
+.ai {align-self:flex-start;background:var(--panel)}
+.error {border:1px solid #c46a6a}
+.message-tools {margin-top:8px}
+.input-wrap {
+  padding:13px;background:var(--sidebar);
+  border-top:1px solid var(--border);
 }
-input:focus { outline: 2px solid var(--accent); }
-.send-btn { background: var(--accent-dark); color: #071b1a; min-width: 72px; }
-.status { text-align: center; min-height: 18px; margin-top: 7px; color: var(--muted); font-size: 12px; }
-.note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 5px; }
-@media (max-width: 680px) {
-  .sidebar { width: 112px; min-width: 112px; padding: 9px; gap: 10px; }
-  .logo { font-size: 15px; }
-  .sidebar h3 { font-size: 12px; }
-  .sidebar button { padding: 9px 5px; font-size: 11px; }
-  .history-item { font-size: 10px; padding: 8px 5px; }
-  header { padding: 13px 8px; }
-  header h1 { font-size: 20px; }
-  header p { font-size: 11px; }
-  .chat { padding: 12px; }
-  .message { max-width: 95%; font-size: 14px; }
-  .input-wrap { padding: 9px; }
-  .input-area { gap: 5px; }
-  input { padding: 11px 8px; font-size: 14px; }
-  .input-area button { padding: 10px 9px; }
+.input-area {
+  display:flex;gap:8px;max-width:1100px;
+  margin:auto;
+}
+.input-area input {flex:1}
+.status {
+  text-align:center;color:var(--muted);
+  font-size:12px;margin-top:8px;
+}
+.note {
+  color:var(--muted);font-size:11px;
+  text-align:center;margin-top:5px;
+}
+body.light {
+  --page:#f2f5fa;
+  --sidebar:#fff;
+  --panel:#e3eaf4;
+  --hover:#d4deec;
+  --text:#172033;
+  --muted:#596579;
+  --accent:#147d78;
+  --border:#d7deea;
+  --user:#ccefeb;
+}
+@media(max-width:680px) {
+  .sidebar {width:105px;min-width:105px;padding:8px}
+  .logo {font-size:15px}
+  .sidebar button {font-size:10px;padding:9px 4px}
+  .history-item {font-size:10px;padding:8px 4px}
+  header h1 {font-size:20px}
+  header p {font-size:11px}
+  .chat {padding:12px}
+  .message {max-width:95%;font-size:14px}
 }
 </style>
 </head>
+
 <body>
-<aside class="sidebar">
+
+<!-- LOGIN PAGE -->
+<div id="authScreen">
+  <div class="auth-box">
+    <h1>🤖 MD AI Assistant</h1>
+    <h2 id="authTitle">Welcome Back</h2>
+    <p>Login to continue your AI journey</p>
+
+    <button class="google-btn" onclick="googleLogin()">
+      🌐 Continue with Google
+    </button>
+
+    <div class="divider">──── OR ────</div>
+
+    <input id="authEmail" type="email"
+      placeholder="Enter your email">
+
+    <input id="authPassword" type="password"
+      placeholder="Enter password">
+
+    <button class="auth-btn" onclick="emailLogin()">
+      Login
+    </button>
+
+    <button class="auth-btn" onclick="emailSignup()">
+      Create New Account
+    </button>
+
+    <button class="forgot-btn" onclick="forgotPassword()">
+      Forgot Password?
+    </button>
+
+    <p id="authMessage"></p>
+  </div>
+</div>
+
+<!-- CHAT APPLICATION -->
+<aside class="sidebar" style="display:none">
   <div class="logo">🤖 MD AI</div>
   <button class="new-btn" onclick="newChat()">＋ New Chat</button>
   <h3>Chat History</h3>
@@ -115,51 +202,168 @@ input:focus { outline: 2px solid var(--accent); }
   <button class="clear-btn" onclick="clearHistory()">Clear History</button>
 </aside>
 
-<main class="main">
+<main class="main" style="display:none">
   <header>
     <h1>🤖 MD AI Assistant</h1>
-    <p>Powered by Gemini + Custom API</p>
+    <p>Powered by Your AI Backend</p>
     <div class="header-actions">
       <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light Mode</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
+    <p id="userInfo"></p>
   </header>
 
   <section class="chat" id="chat" aria-live="polite">
-    <div class="welcome" id="welcome">
+    <div class="welcome">
       <h2>Welcome to MD AI Assistant 👋</h2>
-      Ask questions in Hindi or English. You can also use the microphone.
+      Ask anything in Hindi or English.
     </div>
   </section>
 
   <div class="input-wrap">
     <div class="input-area">
-      <input id="question" type="text" placeholder="Kuch bhi pucho..." autocomplete="off">
-      <button class="voice-btn" id="micBtn" onclick="startVoice()" title="Voice input">🎤</button>
+      <input id="question" type="text"
+        placeholder="Kuch bhi pucho..." autocomplete="off">
+      <button class="voice-btn" id="micBtn" onclick="startVoice()">🎤</button>
       <button class="send-btn" id="sendBtn" onclick="sendMessage()">Ask</button>
     </div>
-    <div class="status" id="status" role="status"></div>
-    <div class="note">Voice input and spoken answers use your browser. Gemini free-tier limits still apply.</div>
+    <div class="status" id="status"></div>
+    <div class="note">MD AI Assistant</div>
   </div>
 </main>
 
 <script>
+
+// ==================================
+// 1. FIREBASE CONFIGURATION
+// ==================================
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+
+// ==================================
+// 2. AUTHENTICATION
+// ==================================
+
+function authMessage(message) {
+  document.getElementById("authMessage").textContent = message;
+}
+
+async function googleLogin() {
+  try {
+    await auth.signInWithPopup(googleProvider);
+  } catch(error) {
+    authMessage(error.message);
+  }
+}
+
+async function emailSignup() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  try {
+    await auth.createUserWithEmailAndPassword(email,password);
+  } catch(error) {
+    authMessage(error.message);
+  }
+}
+
+async function emailLogin() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  try {
+    await auth.signInWithEmailAndPassword(email,password);
+  } catch(error) {
+    authMessage(error.message);
+  }
+}
+
+async function forgotPassword() {
+  const email = document.getElementById("authEmail").value.trim();
+
+  if(!email) {
+    authMessage("Please enter your email first.");
+    return;
+  }
+
+  try {
+    await auth.sendPasswordResetEmail(email);
+    authMessage("Password reset email sent!");
+  } catch(error) {
+    authMessage(error.message);
+  }
+}
+
+async function logout() {
+  await auth.signOut();
+}
+
+
+// ==================================
+// 3. AUTH STATE
+// ==================================
+
+auth.onAuthStateChanged(user => {
+  const loggedIn = !!user;
+
+  document.getElementById("authScreen").style.display =
+    loggedIn ? "none" : "flex";
+
+  document.querySelector(".sidebar").style.display =
+    loggedIn ? "flex" : "none";
+
+  document.querySelector(".main").style.display =
+    loggedIn ? "flex" : "none";
+
+  if(user) {
+    document.getElementById("userInfo").textContent =
+      "Logged in: " + (user.email || user.displayName || "User");
+    loadHistory();
+  } else {
+    conversations = [];
+    currentId = null;
+    showWelcome();
+  }
+});
+
+
+// ==================================
+// 4. CHAT HISTORY
+// ==================================
+
 const STORAGE_KEY = "md_ai_history_v2";
 let conversations = [];
-try {
-  conversations = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  if (!Array.isArray(conversations)) conversations = [];
-} catch (_) {
-  conversations = [];
-}
 let currentId = null;
 let isSending = false;
 
-function saveHistory() {
+function loadHistory() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
-  } catch (error) {
-    setStatus("Browser storage is full. Clear some old chats.");
+    conversations = JSON.parse(
+      localStorage.getItem(STORAGE_KEY + "_" + auth.currentUser.uid) || "[]"
+    );
+    if(!Array.isArray(conversations)) conversations = [];
+  } catch(error) {
+    conversations = [];
   }
+  renderHistory();
+  if(!conversations.length) showWelcome();
+}
+
+function saveHistory() {
+  localStorage.setItem(
+    STORAGE_KEY + "_" + auth.currentUser.uid,
+    JSON.stringify(conversations)
+  );
   renderHistory();
 }
 
@@ -173,9 +377,8 @@ function renderHistory() {
 
   conversations.slice().reverse().forEach(item => {
     const button = document.createElement("button");
-    button.className = "history-item" + (item.id === currentId ? " active" : "");
+    button.className = "history-item";
     button.textContent = item.title || "New conversation";
-    button.title = item.title || "New conversation";
     button.onclick = () => openChat(item.id);
     box.appendChild(button);
   });
@@ -184,46 +387,50 @@ function renderHistory() {
 function showWelcome() {
   const chat = document.getElementById("chat");
   chat.replaceChildren();
+
   const welcome = document.createElement("div");
   welcome.className = "welcome";
-  welcome.innerHTML = "<h2>Welcome to MD AI Assistant 👋</h2>Ask questions in Hindi or English. You can also use the microphone.";
+  welcome.innerHTML =
+    "<h2>Welcome to MD AI Assistant 👋</h2>Ask anything in Hindi or English.";
   chat.appendChild(welcome);
 }
 
 function newChat() {
   currentId = null;
   showWelcome();
-  renderHistory();
   setStatus("");
-  document.getElementById("question").focus();
 }
 
 function openChat(id) {
   const item = conversations.find(c => c.id === id);
-  if (!item) return;
+  if(!item) return;
+
   currentId = id;
   const chat = document.getElementById("chat");
   chat.replaceChildren();
-  item.messages.forEach(msg => addMessage(msg.text, msg.sender, false));
+
+  item.messages.forEach(msg => addMessage(msg.text,msg.sender,false));
   chat.scrollTop = chat.scrollHeight;
-  renderHistory();
-  setStatus("");
 }
 
-function addMessage(text, sender, scroll = true, isError = false) {
+function addMessage(text,sender,scroll=true,isError=false) {
   const chat = document.getElementById("chat");
   const welcome = chat.querySelector(".welcome");
-  if (welcome) welcome.remove();
+  if(welcome) welcome.remove();
 
   const wrapper = document.createElement("div");
   wrapper.className = "message " + sender + (isError ? " error" : "");
-  wrapper.textContent = text;
 
-  if (sender === "ai" && !isError) {
+  const content = document.createElement("div");
+  content.textContent = text;
+  wrapper.appendChild(content);
+
+  if(sender === "ai" && !isError) {
     const tools = document.createElement("div");
     tools.className = "message-tools";
+
     const speak = document.createElement("button");
-    speak.className = "speak-btn";
+    speak.className = "theme-btn";
     speak.textContent = "🔊 Speak";
     speak.onclick = () => speakText(text);
     tools.appendChild(speak);
@@ -231,28 +438,38 @@ function addMessage(text, sender, scroll = true, isError = false) {
   }
 
   chat.appendChild(wrapper);
-  if (scroll) chat.scrollTop = chat.scrollHeight;
+  if(scroll) chat.scrollTop = chat.scrollHeight;
   return wrapper;
 }
 
+
+// ==================================
+// 5. SEND MESSAGE TO FLASK
+// ==================================
+
 async function sendMessage() {
-  if (isSending) return;
+  if(isSending) return;
+  if(!auth.currentUser) {
+    setStatus("Please login first.");
+    return;
+  }
+
   const input = document.getElementById("question");
   const question = input.value.trim();
-  if (!question) return;
+  if(!question) return;
 
-  if (!currentId) {
+  if(!currentId) {
     currentId = Date.now().toString();
     conversations.push({
-      id: currentId,
-      title: question.slice(0, 45),
-      messages: []
+      id:currentId,
+      title:question.slice(0,45),
+      messages:[]
     });
   }
 
   const item = conversations.find(c => c.id === currentId);
-  item.messages.push({text: question, sender: "user"});
-  addMessage(question, "user");
+  item.messages.push({text:question,sender:"user"});
+  addMessage(question,"user");
   input.value = "";
   saveHistory();
 
@@ -261,108 +478,113 @@ async function sendMessage() {
   document.getElementById("micBtn").disabled = true;
   setStatus("AI is thinking...");
 
-  const loading = addMessage("AI is thinking...", "ai");
+  const loading = addMessage("AI is thinking...","ai");
+
   try {
-    const response = await fetch("/ask", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({message: question})
+    const token = await auth.currentUser.getIdToken();
+
+    const response = await fetch("/ask",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + token
+      },
+      body:JSON.stringify({message:question})
     });
 
     const data = await response.json();
     loading.remove();
 
-    if (!response.ok) {
-      addMessage(data.error || "Request failed. Please try again.", "ai", true, true);
-      setStatus("Request could not be completed.");
+    if(!response.ok) {
+      addMessage(data.error || "Request failed.","ai",true,true);
+      setStatus(data.error || "Request failed.");
       return;
     }
 
     const answer = data.answer || "No response received.";
-    item.messages.push({text: answer, sender: "ai"});
-    addMessage(answer, "ai");
+    item.messages.push({text:answer,sender:"ai"});
+    addMessage(answer,"ai");
     saveHistory();
     setStatus("");
-  } catch (error) {
+
+  } catch(error) {
     loading.remove();
-    addMessage("Could not connect to the local server. Check that python app.py is running.", "ai", true, true);
+    addMessage("Could not connect to server.","ai",true,true);
     setStatus("Connection error.");
   } finally {
     isSending = false;
     document.getElementById("sendBtn").disabled = false;
     document.getElementById("micBtn").disabled = false;
-    input.focus();
   }
 }
 
+
+// ==================================
+// 6. OTHER FEATURES
+// ==================================
+
 function clearHistory() {
-  if (!confirm("Delete all saved conversations from this browser?")) return;
+  if(!confirm("Delete all saved chats?")) return;
   conversations = [];
-  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(STORAGE_KEY + "_" + auth.currentUser.uid);
   newChat();
+  renderHistory();
 }
 
 function toggleTheme() {
   const light = document.body.classList.toggle("light");
-  localStorage.setItem("md_ai_theme", light ? "light" : "dark");
-  document.getElementById("themeBtn").textContent = light ? "🌙 Dark Mode" : "☀️ Light Mode";
+  localStorage.setItem("md_ai_theme",light ? "light" : "dark");
+  document.getElementById("themeBtn").textContent =
+    light ? "🌙 Dark Mode" : "☀️ Light Mode";
 }
 
 function loadTheme() {
   const light = localStorage.getItem("md_ai_theme") === "light";
-  document.body.classList.toggle("light", light);
-  document.getElementById("themeBtn").textContent = light ? "🌙 Dark Mode" : "☀️ Light Mode";
+  document.body.classList.toggle("light",light);
+  document.getElementById("themeBtn").textContent =
+    light ? "🌙 Dark Mode" : "☀️ Light Mode";
 }
 
 function startVoice() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    setStatus("Voice input is not supported in this browser. Try Chrome.");
+  const Recognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if(!Recognition) {
+    setStatus("Voice input is not supported. Try Chrome.");
     return;
   }
 
-  const recognition = new SpeechRecognition();
+  const recognition = new Recognition();
   recognition.lang = "hi-IN";
   recognition.continuous = false;
-  recognition.interimResults = false;
-
-  const mic = document.getElementById("micBtn");
-  mic.disabled = true;
-  setStatus("🎤 Listening... Speak now");
 
   recognition.onresult = event => {
-    document.getElementById("question").value = event.results[0][0].transcript;
-    setStatus("Voice captured. Press Ask to send it.");
+    document.getElementById("question").value =
+      event.results[0][0].transcript;
+    setStatus("Voice captured. Press Ask.");
   };
-  recognition.onerror = event => setStatus("Microphone error: " + event.error);
-  recognition.onend = () => { mic.disabled = false; };
-  try {
-    recognition.start();
-  } catch (_) {
-    mic.disabled = false;
-    setStatus("Could not start microphone. Check browser permission.");
-  }
+
+  recognition.onerror = event =>
+    setStatus("Microphone error: " + event.error);
+
+  recognition.start();
 }
 
 function speakText(text) {
-  if (!("speechSynthesis" in window)) {
-    setStatus("Spoken answers are not supported in this browser.");
-    return;
-  }
-  window.speechSynthesis.cancel();
+  if(!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-US";
-  utterance.rate = 1;
-  window.speechSynthesis.speak(utterance);
+  speechSynthesis.speak(utterance);
 }
 
-document.getElementById("question").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendMessage();
+document.getElementById("question").addEventListener("keydown",event => {
+  if(event.key === "Enter") sendMessage();
 });
 
 loadTheme();
-renderHistory();
-if (!conversations.length) showWelcome();
+
 </script>
 </body>
 </html>
