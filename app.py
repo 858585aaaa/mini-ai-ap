@@ -195,6 +195,63 @@ def ask():
             "error": str(e)
         }), 500
 
+@app.route("/admin/api/users", methods=["GET"])
+@require_user
+def admin_users():
+
+    admin_uid = os.environ.get("ADMIN_UID")
+
+    # Only owner can access
+    if not admin_uid or request.user_claims.get("uid") != admin_uid:
+        return jsonify({"error": "Access denied"}), 403
+
+    try:
+        firebase_admin_app()
+        db = firestore.client()
+
+        users = []
+        total_questions = 0
+
+        for user in auth.list_users().iterate_all():
+
+            usage_doc = db.collection("user_usage").document(
+                user.uid
+            ).get()
+
+            usage = usage_doc.to_dict() if usage_doc.exists else {}
+
+            questions = int(usage.get("total_questions", 0))
+            total_questions += questions
+
+            users.append({
+                "uid": user.uid,
+                "name": user.display_name or "No Name",
+                "email": user.email or "No Email",
+                "provider": (
+                    user.provider_data[0].provider_id
+                    if user.provider_data else "Unknown"
+                ),
+                "created": user.user_metadata.creation_timestamp,
+                "last_login": user.user_metadata.last_sign_in_timestamp,
+                "total_questions": questions,
+                "last_question_at": (
+                    usage.get("last_question_at").isoformat()
+                    if usage.get("last_question_at") else None
+                )
+            })
+
+        return jsonify({
+            "total_users": len(users),
+            "total_questions": total_questions,
+            "users": users
+        })
+
+    except Exception:
+        app.logger.exception("Admin users API failed")
+        return jsonify({
+            "error": "Could not load users"
+        }), 500
+
 
 if __name__ == "__main__":
     app.run(debug=True)
